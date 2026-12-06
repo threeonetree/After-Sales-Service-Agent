@@ -90,6 +90,18 @@ python -m pytest tests/test_multimodal_app.py::test_user_switch_clears_history -
 和图片 Base64，不记录会话图片；也不要把完整日志直接公开发布。
 API 自检等命令仍保留详细的开发诊断。
 
+### 月度 SQL 查询的追踪
+
+月度分析请求在 `logs/sql/YYYY-MM-DD/<trace_id>.jsonl` 保存独立追踪。页面问题编号是关联追踪编号的前 12 位，`support` 日志同时保存二者。使用页面上的实际编号执行以下命令。
+
+```bash
+python -m scripts.inspect_query_trace <问题编号>
+```
+
+输出包含归一化查询计划、模型生成的 SQL、绑定参数、校验结果、实际执行语句、行数、耗时和错误阶段。发生一次修正时，各次尝试通过 `attempt_id` 关联。`complete=false` 表示追踪尚无结束事件，可从最后写入的阶段定位中断。
+
+请求成功或返回无数据时同样保存追踪，客户页面展示数据结果。测试运行产生的追踪使用临时目录。离线参考流程和真实模型效果分别执行，入口与评分口径见[月度查询评测](../evals/sql/README.md)。
+
 ## 6. GitHub 自动测试与验证范围
 
 仓库的 **Actions → Offline regression** 在 PR 和 main 更新时运行：

@@ -24,6 +24,7 @@ requested_usage_month: ContextVar[str | None] = ContextVar(
 user_data = UserDataService(
     profiles_path=get_abs_path(agent_conf["user_profiles_path"]),
     records_path=get_abs_path(agent_conf["external_data_path"]),
+    database_path=get_abs_path(agent_conf.get("usage_database_path", "data/runtime/usage.sqlite3")),
 )
 weather = WeatherService(timeout_seconds=float(agent_conf.get("weather_timeout_seconds", 8)))
 

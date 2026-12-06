@@ -16,6 +16,7 @@ from model.factory import chat_model
 from utils.prompt_loader import load_system_prompts, load_report_prompts
 from services.image_input import PreparedImage, prepare_question
 from services.visual_support import KnowledgeSource, VisualContext, VisualSupportService
+from services.sql_query_service import SqlQueryService, is_analytics_request
 from agent.tools.agent_tools import (
     current_user_id,
     execution_context,
@@ -41,6 +42,7 @@ class AgentExecution:
     tool_results: list[dict[str, str]]
     sources: list[KnowledgeSource] = field(default_factory=list)
     observation: dict | None = None
+    query_trace: dict | None = None
 
 
 def _state_modifier(state):
@@ -65,7 +67,7 @@ def _state_modifier(state):
 
 
 class ReactAgent:
-    def __init__(self, model=None, visual_service=None):
+    def __init__(self, model=None, visual_service=None, query_service=None):
         selected_model = model if model is not None else chat_model
         self.agent = create_react_agent(
             model=selected_model,
@@ -78,6 +80,8 @@ class ReactAgent:
         )
         self._pending_requests: dict[str, str] = {}
         self._visual_context: dict[str, VisualContext] = {}
+        self._query_context: dict[str, dict] = {}
+        self.query_service = query_service or SqlQueryService(selected_model, user_data)
         self.visual_service = visual_service or VisualSupportService(
             selected_model, rag.retriever_docs
         )
@@ -105,8 +109,22 @@ class ReactAgent:
             # OCR never goes through the personal-data router or account tools.
             self._visual_context.pop(conversation_key, None)
             self._pending_requests.pop(conversation_key, None)
+            self._query_context.pop(conversation_key, None)
             result = self.visual_service.analyze(query, images)
             return self._remember_visual(config, conversation_key, query, result)
+        previous_query = self._query_context.get(conversation_key)
+        if is_analytics_request(query, previous_query):
+            self._visual_context.pop(conversation_key, None)
+            self._pending_requests.pop(conversation_key, None)
+            result = self.query_service.execute(query, selected_user, thread_id, previous_query)
+            if result.plan and result.status in {"completed", "no_data", "clarify"}:
+                self._query_context[conversation_key] = result.plan
+            else:
+                self._query_context.pop(conversation_key, None)
+            messages = [HumanMessage(content=query, id=str(uuid4())),
+                        AIMessage(content=result.response, id=str(uuid4()))]
+            self._remember(config, messages)
+            return AgentExecution(result.response, messages, [], [], query_trace=result.trace)
         route = route_personal_data_request(
             query,
             selected_user,
@@ -120,6 +138,7 @@ class ReactAgent:
 
         human_message = HumanMessage(content=query, id=str(uuid4()))
         if route.handled:
+            self._query_context.pop(conversation_key, None)
             self._visual_context.pop(conversation_key, None)
             response = route.response or ""
             messages = [human_message, AIMessage(content=response, id=str(uuid4()))]
@@ -127,6 +146,7 @@ class ReactAgent:
             return AgentExecution(response, messages, [], [])
 
         if route.report_month:
+            self._query_context.pop(conversation_key, None)
             self._visual_context.pop(conversation_key, None)
         elif conversation_key in self._visual_context:
             result = self.visual_service.follow_up(query, self._visual_context[conversation_key])
@@ -180,6 +200,7 @@ class ReactAgent:
         key = json.dumps([str(user_id), thread_id], ensure_ascii=False)
         self._pending_requests.pop(key, None)
         self._visual_context.pop(key, None)
+        self._query_context.pop(key, None)
         self.agent.checkpointer.delete_thread(key)
 
     def _remember(self, config: dict, messages: list[Any]) -> None:

@@ -28,6 +28,11 @@ def isolate_model_environment(monkeypatch):
 
 
 SUITES = {
+    "test_usage_database": "月度数据库与导入",
+    "test_sql_executor": "SQL 校验与执行约束",
+    "test_sql_query_service": "自然语言查询与修正",
+    "test_query_trace": "SQL 追踪与问题定位",
+    "test_sql_evaluations": "月度查询基准",
     "test_image_input": "图片校验与预处理",
     "test_visual_support": "图片理解与知识检索",
     "test_multimodal_app": "客服页面交互",

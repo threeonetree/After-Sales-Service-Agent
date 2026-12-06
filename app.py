@@ -90,6 +90,7 @@ if not st.session_state["message"]:
                 for index, (label, question) in enumerate([
                     ("清扫效果不好", "扫地机器人清扫时经常漏扫怎么办？"),
                     ("查询使用记录", "帮我查询本月的使用记录"),
+                    ("比较覆盖率", "比较2025年1月和2月的覆盖率"),
                     ("图片怎么提问", "请帮我看看图片里的问题，应该怎么处理？"),
                 ]):
                     st.button(label, key=f"example_{index}", on_click=prefill_question, args=(question,))

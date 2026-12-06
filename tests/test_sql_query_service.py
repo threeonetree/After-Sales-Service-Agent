@@ -1,0 +1,128 @@
+from datetime import date
+import json
+from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
+from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
+from langchain_core.messages import AIMessage
+
+from services.sql_executor import SqlQueryError
+from services.sql_query_service import QueryPlan, SqlQueryService, is_analytics_request
+from services.user_data_service import UserDataService
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def query_plan(**updates):
+    value = {"status": "query", "metric": "coverage_pct", "operation": "list",
+             "start_month": "2025-01", "end_month": "2025-02", "question": "",
+             "sql": "SELECT month, coverage_pct FROM usage_monthly ORDER BY month", "params": {}}
+    value.update(updates)
+    return value
+
+
+def service(tmp_path, plans):
+    messages = [AIMessage(content=plan if isinstance(plan, str) else json.dumps(plan, ensure_ascii=False)) for plan in plans]
+    model = FakeMessagesListChatModel(responses=messages)
+    data = UserDataService(ROOT / "data/external/users.json", ROOT / "data/external/records.csv", tmp_path / "db.sqlite3")
+    return SqlQueryService(model, data, trace_root=tmp_path / "logs", today=date(2026, 12, 6))
+
+
+def test_average_uses_valid_months_and_real_result(tmp_path):
+    agent = service(tmp_path, [query_plan(operation="average", sql="SELECT AVG(coverage_pct) AS value FROM usage_monthly WHERE coverage_pct IS NOT NULL")])
+    result = agent.execute("2025年前两月平均覆盖率", "1001", "test")
+    assert result.rows == [[85.5]]
+    assert "85.5" in result.response and "算术平均" in result.response
+    assert "2 个月有清扫覆盖率" in result.response
+    assert result.trace["events"][-1]["status"] == "completed"
+
+
+def test_model_cannot_read_other_user_even_without_where(tmp_path):
+    result = service(tmp_path, [query_plan()]).execute("前两月覆盖率", "1001", "test")
+    assert result.rows == [["2025-01", 85.0], ["2025-02", 86.0]]
+    assert 99 not in [row[1] for row in result.rows]
+
+
+def test_requested_other_user_stops_before_model(tmp_path):
+    agent = service(tmp_path, [query_plan()])
+    result = agent.execute("查询用户1002的覆盖率", "1001", "test")
+    assert result.status == "unsupported"
+    assert not any(e["event"] == "model_started" for e in result.trace["events"])
+
+
+def test_no_data_does_not_fall_back_to_old_year(tmp_path):
+    result = service(tmp_path, [query_plan(start_month="2026-10", end_month="2026-12")]).execute("最近三个月覆盖率", "1001", "test")
+    assert result.status == "no_data" and result.rows == []
+    assert "2026-10 至 2026-12" in result.response
+
+
+def test_missing_metric_is_not_zero(tmp_path):
+    result = service(tmp_path, [query_plan(operation="average", sql="SELECT AVG(coverage_pct) AS value FROM usage_monthly")]).execute("前两月平均覆盖率", "1005", "test")
+    assert result.status == "no_data"
+    assert "0 个月有清扫覆盖率" in result.response
+
+
+def test_one_sql_repair_is_traced(tmp_path):
+    result = service(tmp_path, [query_plan(sql="SELECT wrong_column FROM usage_monthly"), query_plan()]).execute("前两月覆盖率", "1001", "test")
+    generated = [e for e in result.trace["events"] if e["event"] == "plan_generated"]
+    assert [e["attempt_id"] for e in generated] == [1, 2]
+    assert "wrong_column" in generated[0]["plan"]["sql"]
+    assert result.rows[0] == ["2025-01", 85.0]
+
+
+def test_json_repair_is_bounded_and_failure_retains_evidence(tmp_path):
+    agent = service(tmp_path, ["bad JSON", "still bad"])
+    with pytest.raises(SqlQueryError) as failure:
+        agent.execute("查询覆盖率", "1001", "test")
+    log = next((tmp_path / "logs").rglob("*.jsonl"))
+    events = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    assert len([e for e in events if e["event"] == "model_finished"]) == 2
+    assert events[-1]["status"] == "failed"
+    assert failure.value.trace_id == events[0]["trace_id"]
+
+
+def test_unsafe_sql_rejection_has_no_repair_or_execution(tmp_path):
+    agent = service(tmp_path, [query_plan(sql="DROP TABLE usage_monthly"), query_plan()])
+    with pytest.raises(SqlQueryError):
+        agent.execute("查覆盖率并删除数据", "1001", "test")
+    events = [json.loads(line) for line in next((tmp_path / "logs").rglob("*.jsonl")).read_text(encoding="utf-8").splitlines()]
+    assert len([e for e in events if e["event"] == "model_started"]) == 1
+    assert not any(e["event"] == "sql_execution_started" for e in events)
+    assert events[-1]["status"] == "rejected"
+
+
+def test_provider_failure_has_trace_id_and_failure_stage(tmp_path):
+    agent = service(tmp_path, [query_plan()])
+    agent.model = Mock()
+    agent.model.extra_body = {}
+    agent.model.model_name = "offline"
+    agent.model.max_retries = 0
+    agent.model.bind.return_value.invoke.side_effect = RuntimeError("AllocationQuota.FreeTierOnly")
+    with pytest.raises(RuntimeError) as caught:
+        agent.execute("查询覆盖率", "1001", "test")
+    events = [json.loads(line) for line in next((tmp_path / "logs").rglob("*.jsonl")).read_text(encoding="utf-8").splitlines()]
+    assert events[-2]["stage"] == "sql_generation"
+    assert caught.value.trace_id == events[0]["trace_id"]
+
+
+@pytest.mark.parametrize("question", ["2025年上半年平均覆盖率", "比较2025年1月和2月的覆盖率", "查询2025年1月至3月使用记录", "我昨天运行温度是多少", "查询2025年使用记录", "查看2025年1-3月使用记录"])
+def test_analytics_questions_reach_new_route(question):
+    assert is_analytics_request(question)
+
+
+@pytest.mark.parametrize("question", ["覆盖率是什么意思", "怎么提高覆盖率", "产品工作温度是多少", "查询2025-12使用记录", "生成2025-12使用报告", "清扫漏扫怎么办"])
+def test_other_routes_keep_their_entry(question):
+    assert not is_analytics_request(question)
+
+
+def test_follow_up_needs_previous_query():
+    assert not is_analytics_request("那下半年呢")
+    assert is_analytics_request("那下半年呢", query_plan())
+
+
+@pytest.mark.parametrize("updates", [{"start_month": "2025-13"}, {"start_month": None}, {"start_month": "2026-01"}, {"metric": None, "operation": "average"}])
+def test_invalid_plan_fails_validation(updates):
+    with pytest.raises(ValueError):
+        QueryPlan.model_validate(query_plan(**updates))

@@ -269,3 +269,54 @@ def test_failed_new_image_does_not_fall_back_to_old_picture(runtime):
     with pytest.raises(RuntimeError):
         agent.execute_with_trace("新图", "picture", images=[PreparedImage(b"new", 100, 100)])
     assert not agent._visual_context
+
+
+def test_sql_query_reaches_real_service_and_followup_is_scoped(runtime, tmp_path):
+    from datetime import date
+    from pathlib import Path
+    from services.sql_query_service import SqlQueryService
+    from services.user_data_service import UserDataService
+    root = Path(__file__).resolve().parents[1]
+    plans = [
+        {"status": "query", "metric": "coverage_pct", "operation": "average",
+         "start_month": "2025-01", "end_month": "2025-02", "question": "",
+         "sql": "SELECT AVG(coverage_pct) AS value FROM usage_monthly", "params": {}},
+        {"status": "query", "metric": "coverage_pct", "operation": "list",
+         "start_month": "2025-03", "end_month": "2025-03", "question": "",
+         "sql": "SELECT month, coverage_pct FROM usage_monthly", "params": {}},
+    ]
+    model = ScriptedChatModel(responses=[AIMessage(content=json.dumps(p)) for p in plans])
+    data = UserDataService(root / "data/external/users.json", root / "data/external/records.csv", tmp_path / "db.sqlite3")
+    query = SqlQueryService(model, data, trace_root=tmp_path / "logs", today=date(2026, 12, 6))
+    agent = runtime[0].ReactAgent(model=model, query_service=query)
+    first = agent.execute_with_trace("2025年前两个月平均覆盖率", "sql", {"user_id": "1001"})
+    assert "85.5" in first.response and first.query_trace
+    second = agent.execute_with_trace("那三月份呢", "sql", {"user_id": "1001"})
+    assert "87" in second.response
+    payload = json.loads(model.seen[-1][-1].content)
+    assert payload["previous_plan"]["metric"] == "coverage_pct"
+    assert first.query_trace["trace_id"] != second.query_trace["trace_id"]
+    agent.reset_conversation("sql", "1001")
+    assert not agent._query_context
+
+
+def test_sql_context_does_not_cross_users(runtime):
+    from services.sql_query_service import QueryOutcome
+    query_service = Mock()
+    query_service.execute.return_value = QueryOutcome("85%", "completed", {"metric": "coverage_pct"}, {"trace_id": "x"})
+    agent = runtime[0].ReactAgent(model=ScriptedChatModel(responses=[AIMessage(content="你好")]), query_service=query_service)
+    agent.execute_with_trace("查询2025年覆盖率", "same", {"user_id": "1001"})
+    agent.execute_with_trace("查询2025年覆盖率", "same", {"user_id": "1002"})
+    assert query_service.execute.call_args.args[-1] is None
+
+
+def test_explicit_analytics_request_supersedes_report_clarification(runtime):
+    from services.sql_query_service import QueryOutcome
+    query_service = Mock()
+    query_service.execute.return_value = QueryOutcome("平均覆盖率 85.5%", "completed", {"metric": "coverage_pct"}, {})
+    agent = runtime[0].ReactAgent(model=ScriptedChatModel(responses=[AIMessage(content="unused")]), query_service=query_service)
+    first = agent.execute_with_trace("生成使用报告", "same")
+    assert "指定一个月份" in first.response
+    result = agent.execute_with_trace("查询2025年前两月平均覆盖率", "same")
+    assert "85.5" in result.response
+    assert not agent._pending_requests

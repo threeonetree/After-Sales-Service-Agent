@@ -129,3 +129,27 @@ def test_new_user_request_uses_new_identity_and_thread(app_runtime):
     app.chat_input[0].set_value("本月记录").run()
     assert agent.execute_with_trace.call_args.kwargs["context"] == {"user_id": "1002"}
     assert agent.execute_with_trace.call_args.kwargs["thread_id"] != first_thread
+
+
+def test_sql_answer_is_displayed_without_internal_sql_trace(app_runtime):
+    app, agent = app_runtime
+    agent.execute_with_trace.return_value.response = "平均清扫覆盖率为 85.5%。"
+    agent.execute_with_trace.return_value.query_trace = {"events": [{"sql": "SELECT AVG(coverage_pct) FROM usage_monthly"}]}
+    app.run().button(key="example_2").click().run()
+    assert app.chat_input[0].value == "比较2025年1月和2月的覆盖率"
+    app.chat_input[0].set_value("2025年前两月平均覆盖率").run()
+    assert not app.exception
+    answer = app.session_state["message"][-1]
+    assert "85.5%" in answer["content"]
+    assert "query_trace" not in answer
+    assert not any("SELECT AVG" in message.value for message in app.markdown)
+
+
+def test_sql_error_page_number_matches_trace_prefix(app_runtime):
+    app, agent = app_runtime
+    error = ValueError("no such column: bad_column")
+    error.trace_id = "a" * 32
+    agent.execute_with_trace.side_effect = error
+    app.run().chat_input[0].set_value("查询2025年覆盖率").run()
+    assert "问题编号：aaaaaaaaaaaa" in app.error[0].value
+    assert "bad_column" not in app.error[0].value

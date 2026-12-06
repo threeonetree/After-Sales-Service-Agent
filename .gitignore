@@ -7,6 +7,8 @@ __pycache__/
 
 # Local runtime artifacts
 logs/
+data/runtime/
+data/external/runtime/
 chroma_db/
 evals/results/
 
