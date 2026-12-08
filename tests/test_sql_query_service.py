@@ -8,7 +8,7 @@ from langchain_core.language_models.fake_chat_models import FakeMessagesListChat
 from langchain_core.messages import AIMessage
 
 from services.sql_executor import SqlQueryError
-from services.sql_query_service import QueryPlan, SqlQueryService, is_analytics_request
+from services.sql_query_service import QueryPlan, SqlQueryService, is_analytics_request, normalize_relative_years
 from services.user_data_service import UserDataService
 
 
@@ -36,6 +36,7 @@ def test_average_uses_valid_months_and_real_result(tmp_path):
     assert result.rows == [[85.5]]
     assert "85.5" in result.response and "算术平均" in result.response
     assert "2 个月有清扫覆盖率" in result.response
+    assert result.response.index("85.5") < result.response.index("|")
     assert result.trace["events"][-1]["status"] == "completed"
 
 
@@ -62,6 +63,38 @@ def test_missing_metric_is_not_zero(tmp_path):
     result = service(tmp_path, [query_plan(operation="average", sql="SELECT AVG(coverage_pct) AS value FROM usage_monthly")]).execute("前两月平均覆盖率", "1005", "test")
     assert result.status == "no_data"
     assert "0 个月有清扫覆盖率" in result.response
+
+
+def test_comparison_summary_precedes_table(tmp_path):
+    result = service(tmp_path, [query_plan(operation="compare")]).execute("比较去年1月和2月覆盖率", "1001", "test")
+    assert result.response.startswith("2025-02 比 2025-01 的清扫覆盖率增加 1 个百分点。")
+    assert "| 月份 |" in result.response
+
+
+def test_relative_year_is_sent_to_model_and_traced(tmp_path):
+    agent = service(tmp_path, [query_plan()])
+    model = Mock()
+    model.extra_body = {}
+    model.model_name = "offline"
+    model.max_retries = 0
+    model.bind.return_value.invoke.return_value = AIMessage(content=json.dumps(query_plan()))
+    agent.model = model
+    result = agent.execute("去年前两个月，每个月覆盖得怎么样", "1001", "test")
+    messages = model.bind.return_value.invoke.call_args.args[0]
+    payload = json.loads(messages[1].content)
+    assert payload["question"] == "去年前两个月，每个月覆盖得怎么样"
+    assert payload["normalized_question"] == "2025年前两个月，每个月覆盖得怎么样"
+    event = next(e for e in result.trace["events"] if e["event"] == "question_normalized")
+    assert event["question"] == payload["normalized_question"]
+
+
+@pytest.mark.parametrize("question,expected", [
+    ("今年十月", "2026年十月"), ("去年前半年", "2025年前半年"),
+    ("前年和去年", "2024年和2025年"), ("今年年初", "2026年初"),
+    ("买来这半年", "买来这半年"),
+])
+def test_relative_year_uses_business_date(question, expected):
+    assert normalize_relative_years(question, date(2026, 12, 8)) == expected
 
 
 def test_one_sql_repair_is_traced(tmp_path):
@@ -107,12 +140,12 @@ def test_provider_failure_has_trace_id_and_failure_stage(tmp_path):
     assert caught.value.trace_id == events[0]["trace_id"]
 
 
-@pytest.mark.parametrize("question", ["2025年上半年平均覆盖率", "比较2025年1月和2月的覆盖率", "查询2025年1月至3月使用记录", "我昨天运行温度是多少", "查询2025年使用记录", "查看2025年1-3月使用记录"])
+@pytest.mark.parametrize("question", ["2025年上半年平均覆盖率", "比较2025年1月和2月的覆盖率", "查询2025年1月至3月使用记录", "我昨天运行温度是多少", "查询2025年使用记录", "查看2025年1-3月使用记录", "今年覆盖率", "去年覆盖率", "去年每个月覆盖得怎么样", "去年前半年每个月滤网还剩多少", "去年哪个月主刷剩的天数最少", "去年每个月一天大约扫多少平方米", "今年使用记录"])
 def test_analytics_questions_reach_new_route(question):
     assert is_analytics_request(question)
 
 
-@pytest.mark.parametrize("question", ["覆盖率是什么意思", "怎么提高覆盖率", "产品工作温度是多少", "查询2025-12使用记录", "生成2025-12使用报告", "清扫漏扫怎么办"])
+@pytest.mark.parametrize("question", ["覆盖率是什么意思", "怎么提高覆盖率", "产品工作温度是多少", "查询2025-12使用记录", "生成2025-12使用报告", "清扫漏扫怎么办", "滤网多少钱", "主刷多少钱"])
 def test_other_routes_keep_their_entry(question):
     assert not is_analytics_request(question)
 

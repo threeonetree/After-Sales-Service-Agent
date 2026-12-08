@@ -20,12 +20,19 @@ from utils.path_tool import get_abs_path
 from utils.query_trace import QueryTrace, business_today
 
 
-METRIC_TERMS = ("覆盖率", "清扫面积", "清扫效率", "主刷寿命", "主刷剩余", "滤网剩余", "滤网余量", "滤网比例", "滤网寿命", "耗材余量")
+METRIC_TERMS = ("覆盖率", "覆盖情况", "覆盖得", "清扫面积", "清扫效率", "平方米", "平米", "㎡",
+                "主刷寿命", "主刷剩", "主刷还剩", "滤网剩余", "滤网还剩", "滤网余量", "滤网比例", "滤网寿命", "耗材余量")
 UNKNOWN_TERMS = ("运行温度", "清扫次数", "清扫时长", "清洁次数", "运行时长", "用电量")
 DATA_TERMS = ("使用记录", "清扫记录", "使用情况", "清洁记录", "运行记录")
 ANALYSIS_TERMS = ("平均", "最高", "最低", "最多", "最少", "低于", "高于", "超过", "比较", "对比", "变化", "趋势", "多少", "哪些", "哪月", "哪个月", "查询", "查看", "查一下", "显示", "列出", "统计")
-PERIOD_PATTERN = re.compile(r"上半年|下半年|季度|全年|每月|所有月份|历史|半年|最近|近[一二两三四五六七八九十\d]+个?月|至|到|和|、|[~～]")
-FOLLOW_UP_PATTERN = re.compile(r"^(?:那|只看|改成|换成|再查|筛选|上半年|下半年|今年|去年|本月|上月|最近|近\d|\d{4}[-年/])")
+PERIOD_PATTERN = re.compile(r"今年|去年|前年|上半年|下半年|季度|全年|每个?月|所有月份|历史|半年|最近|近[一二两三四五六七八九十\d]+个?月|至|到|和|、|[~～]")
+FOLLOW_UP_PATTERN = re.compile(r"^(?:那|只看|改成|换成|再查|筛选|上半年|下半年|今年|去年|前年|本月|上月|最近|近\d|\d{4}[-年/])")
+
+
+def normalize_relative_years(question, today):
+    offsets = {"今年": 0, "去年": 1, "前年": 2}
+    return re.sub(r"(?<!大)(今年|去年|前年)年?",
+                  lambda match: f"{today.year - offsets[match[1]]}年", question)
 
 
 def is_analytics_request(question: str, previous_plan=None) -> bool:
@@ -112,7 +119,22 @@ def render_result(plan, result, records):
     table = ["| " + " | ".join(labels.get(c, c) for c in result.columns) + " |",
              "| " + " | ".join("---" for _ in result.columns) + " |"]
     table.extend("| " + " | ".join(_format_value(v) for v in row) + " |" for row in result.rows)
+    summary = f"找到 {len(result.rows)} 条符合条件的月度结果。"
     notes = []
+    value_column = "value" if "value" in result.columns else plan.metric
+    if plan.operation in ("average", "min", "max") and value_column in result.columns:
+        index = result.columns.index(value_column)
+        value = result.rows[0][index]
+        if isinstance(value, (int, float)):
+            operation_name = {"average": "平均", "min": "最低", "max": "最高"}[plan.operation]
+            summary = f"这段时间的{metric_name}{operation_name}为 {_format_value(value)} {unit}。"
+            if plan.operation in ("min", "max") and "month" in result.columns:
+                month_index = result.columns.index("month")
+                months = "、".join(str(row[month_index]) for row in result.rows)
+                summary += f"对应月份为 {months}。"
+    if plan.operation == "count" and "count" in result.columns:
+        count = result.rows[0][result.columns.index("count")]
+        summary = f"符合条件的月份共有 {_format_value(count)} 个。"
     if plan.operation == "average":
         notes.append("平均值按有数据月份的算术平均计算。")
     if plan.operation == "compare" and plan.metric in result.columns and len(result.rows) == 2:
@@ -120,10 +142,17 @@ def render_result(plan, result, records):
         left, right = (row[index] for row in result.rows)
         if isinstance(left, (int, float)) and isinstance(right, (int, float)):
             difference_unit = "个百分点" if unit == "%" else unit
-            notes.append(f"按表格顺序，第二个月比第一个月的数值变化为 {_format_value(right - left)} {difference_unit}。")
+            month_index = result.columns.index("month") if "month" in result.columns else None
+            left_month = str(result.rows[0][month_index]) if month_index is not None else "第一个月"
+            right_month = str(result.rows[1][month_index]) if month_index is not None else "第二个月"
+            if right == left:
+                summary = f"{right_month} 与 {left_month} 的{metric_name}持平，均为 {_format_value(left)} {unit}。"
+            else:
+                direction = "增加" if right > left else "减少"
+                summary = f"{right_month} 比 {left_month} 的{metric_name}{direction} {_format_value(abs(right - left))} {difference_unit}。"
     if result.truncated:
         notes.append("结果超过展示上限，本次只展示前 100 行。")
-    return "\n\n".join([prefix, "\n".join(table), *notes]), "completed"
+    return "\n\n".join([summary, prefix, *notes, "\n".join(table)]), "completed"
 
 
 class SqlQueryService:
@@ -155,7 +184,10 @@ class SqlQueryService:
                        implementation_version=self.implementation_version,
                        requested_model=getattr(self.model, "model_name", None),
                        http_retry_config=getattr(self.model, "max_retries", None))
-            payload = {"question": question, "business_date": str(today), "current_user": str(user_id),
+            normalized_question = normalize_relative_years(question, today)
+            trace.emit("question_normalized", question=normalized_question, business_date=str(today))
+            payload = {"question": question, "normalized_question": normalized_question,
+                       "business_date": str(today), "current_user": str(user_id),
                        "available_months": [r["month"] for r in records], "previous_plan": previous_plan}
             stage = "sql_generation"
             last_error = None
