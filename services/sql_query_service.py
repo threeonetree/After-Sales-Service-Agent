@@ -27,6 +27,16 @@ DATA_TERMS = ("使用记录", "清扫记录", "使用情况", "清洁记录", "�
 ANALYSIS_TERMS = ("平均", "最高", "最低", "最多", "最少", "低于", "高于", "超过", "比较", "对比", "变化", "趋势", "多少", "哪些", "哪月", "哪个月", "查询", "查看", "查一下", "显示", "列出", "统计")
 PERIOD_PATTERN = re.compile(r"今年|去年|前年|上半年|下半年|季度|全年|每个?月|所有月份|历史|半年|最近|近[一二两三四五六七八九十\d]+个?月|至|到|和|、|[~～]")
 FOLLOW_UP_PATTERN = re.compile(r"^(?:那|只看|改成|换成|再查|筛选|上半年|下半年|今年|去年|前年|本月|上月|最近|近\d|\d{4}[-年/])")
+NATURAL_DATA_PATTERNS = (
+    re.compile(r"(?:我的|我这台).*刷子.*(?:还能用|还剩|剩余|寿命)"),
+    re.compile(r"(?:现在|最近|本月).*全屋.*(?:打扫到|清扫到|扫到)"),
+    re.compile(r"每天.*(?:干多少活|扫多少平方米|扫多大面积)"),
+    re.compile(r"(?:我的|我这台).*滤网.*(?:使用情况|怎么样)"),
+)
+
+
+def is_device_lifetime_request(question):
+    return bool(re.search(r"(?:机器人|这台机器|整机|机器本身).*(?:还能用多久|还能用多长|剩余寿命)", question))
 
 
 def normalize_relative_years(question, today):
@@ -40,6 +50,8 @@ def is_analytics_request(question: str, previous_plan=None) -> bool:
         return False
     if any(term in question for term in ("是什么", "什么意思", "怎么提高", "如何提高", "怎么清理", "怎么更换", "如何更换", "额定", "工作温度")):
         return False
+    if is_device_lifetime_request(question) or any(pattern.search(question) for pattern in NATURAL_DATA_PATTERNS):
+        return True
     if any(term in question for term in UNKNOWN_TERMS):
         return True
     if any(term in question for term in METRIC_TERMS):
@@ -122,6 +134,14 @@ def render_result(plan, result, records):
     summary = f"找到 {len(result.rows)} 条符合条件的月度结果。"
     notes = []
     value_column = "value" if "value" in result.columns else plan.metric
+    if plan.operation == "list" and len(result.rows) == 1 and plan.metric in result.columns and "month" in result.columns:
+        value = result.rows[0][result.columns.index(plan.metric)]
+        month = result.rows[0][result.columns.index("month")]
+        if isinstance(value, (int, float)):
+            summary = f"{month} 月度记录中的{metric_name}为 {_format_value(value)} {unit}。"
+            if plan.metric == "coverage_pct":
+                summary += "该月记录未达到全覆盖。" if value < 100 else "该月记录显示全覆盖。"
+                notes.append("覆盖率来自月度摘要，无法据此确认每次清扫或每个房间的完成情况。")
     if plan.operation in ("average", "min", "max") and value_column in result.columns:
         index = result.columns.index(value_column)
         value = result.rows[0][index]
@@ -166,6 +186,33 @@ class SqlQueryService:
                    Path(get_abs_path("services/usage_database.py"))]
         self.implementation_version = hashlib.sha256(b"".join(p.read_bytes() for p in sources)).hexdigest()
 
+    def _device_lifetime_evidence(self, records, trace, today):
+        """Answer the unsupported prediction with dated, scoped evidence only."""
+        current_month = today.strftime("%Y-%m")
+        eligible = [r for r in records if r["month"] <= current_month]
+        reference_month = max((r["month"] for r in eligible), default=None)
+        scoped = [r for r in eligible if r["month"] == reference_month]
+        plan = QueryPlan(status="query", metric=None, start_month=reference_month, end_month=reference_month,
+                         sql="SELECT month, coverage_pct, daily_clean_area_m2, main_brush_remaining_days, hepa_remaining_pct "
+                             "FROM usage_monthly WHERE month = :reference_month ORDER BY month",
+                         params={"reference_month": reference_month})
+        trace.emit("capability_limited", capability="device_remaining_life", reason="insufficient_device_life_data",
+                   requested_month=current_month, reference_month=reference_month)
+        trace.emit("plan_generated", attempt_id=1, source="policy_evidence_query", plan=plan.model_dump())
+        result = execute_sql(plan.sql, plan.params, scoped, trace)
+        evidence, evidence_status = render_result(plan, result, scoped)
+        response = ("现有数据不足以可靠预估这台机器还能使用多久。主刷和滤网属于可更换耗材，"
+                    "其剩余寿命或比例不能换算成整机寿命；目前也缺少实际清扫频次、整机健康和退化依据。")
+        if reference_month:
+            if reference_month < current_month:
+                response += f"\n\n以下仅为 {reference_month} 的历史参考，不能代表当前状态。"
+            else:
+                response += f"\n\n以下为 {reference_month} 月度记录中的相关数据。"
+        response += "\n\n" + evidence
+        trace.emit("answer_created", response=response)
+        trace.finish("unsupported", reason="insufficient_device_life_data", evidence_status=evidence_status)
+        return QueryOutcome(response, "unsupported", plan.model_dump(), trace.summary(), result.columns, result.rows)
+
     def execute(self, question, user_id, thread_id, previous_plan=None):
         today = self.today or business_today()
         trace = QueryTrace(user_id=user_id, thread_id=thread_id, question=question,
@@ -186,6 +233,9 @@ class SqlQueryService:
                        http_retry_config=getattr(self.model, "max_retries", None))
             normalized_question = normalize_relative_years(question, today)
             trace.emit("question_normalized", question=normalized_question, business_date=str(today))
+            if is_device_lifetime_request(question):
+                stage = "capability_evidence_query"
+                return self._device_lifetime_evidence(records, trace, today)
             payload = {"question": question, "normalized_question": normalized_question,
                        "business_date": str(today), "current_user": str(user_id),
                        "available_months": [r["month"] for r in records], "previous_plan": previous_plan}

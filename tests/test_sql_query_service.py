@@ -71,6 +71,52 @@ def test_comparison_summary_precedes_table(tmp_path):
     assert "| 月份 |" in result.response
 
 
+def test_monthly_coverage_does_not_claim_every_room_or_run_was_complete(tmp_path):
+    result = service(tmp_path, [query_plan(start_month="2025-12", end_month="2025-12")]).execute(
+        "现在看的话，机器人把全屋都打扫到了吗？", "1001", "test")
+    assert result.response.startswith("2025-12 月度记录中的清扫覆盖率为 90 %。")
+    assert "未达到全覆盖" in result.response
+    assert "无法据此确认每次清扫或每个房间" in result.response
+
+
+def test_device_lifetime_returns_dated_evidence_without_predicting_or_calling_model(tmp_path):
+    result = service(tmp_path, ["should not be called"]).execute(
+        "按我现在的使用频率，这台机器还能用多久？", "1001", "test")
+    assert result.status == "unsupported"
+    assert result.rows == [["2025-12", 90.0, 50.0, 30.0, 10.0]]
+    assert "不足以可靠预估" in result.response
+    assert "历史参考，不能代表当前状态" in result.response
+    assert "可更换耗材" in result.response
+    assert not any(e["event"] == "model_started" for e in result.trace["events"])
+    assert any(e["event"] == "sql_execution_started" for e in result.trace["events"])
+    assert result.trace["events"][-1]["status"] == "unsupported"
+
+
+def test_device_lifetime_excludes_future_records(tmp_path):
+    agent = service(tmp_path, ["should not be called"])
+    agent.today = date(2025, 6, 8)
+    result = agent.execute("这台机器还能用多久？", "1001", "test")
+    assert result.rows == [["2025-06", 85.0, 45.0, 60.0, 40.0]]
+    assert "2025-12" not in result.response
+
+
+def test_device_lifetime_does_not_invent_evidence_before_any_record(tmp_path):
+    agent = service(tmp_path, ["should not be called"])
+    agent.today = date(2024, 12, 8)
+    result = agent.execute("这台机器还能用多久？", "1001", "test")
+    assert result.status == "unsupported" and result.rows == []
+    assert "暂无所需指标数据" in result.response
+
+
+@pytest.mark.parametrize("question", [
+    "我的刷子还能用多久？", "现在看的话，机器人把全屋都打扫到了吗？",
+    "我买来机器人，它相当于每天干多少活", "我的滤网使用情况怎么样",
+    "按我现在的使用频率，这台机器还能用多久？",
+])
+def test_user_authored_questions_reach_data_route(question):
+    assert is_analytics_request(question)
+
+
 def test_relative_year_is_sent_to_model_and_traced(tmp_path):
     agent = service(tmp_path, [query_plan()])
     model = Mock()
@@ -145,7 +191,7 @@ def test_analytics_questions_reach_new_route(question):
     assert is_analytics_request(question)
 
 
-@pytest.mark.parametrize("question", ["覆盖率是什么意思", "怎么提高覆盖率", "产品工作温度是多少", "查询2025-12使用记录", "生成2025-12使用报告", "清扫漏扫怎么办", "滤网多少钱", "主刷多少钱"])
+@pytest.mark.parametrize("question", ["覆盖率是什么意思", "怎么提高覆盖率", "产品工作温度是多少", "查询2025-12使用记录", "生成2025-12使用报告", "清扫漏扫怎么办", "滤网多少钱", "主刷多少钱", "扫地机器人使用寿命一般是多少年"])
 def test_other_routes_keep_their_entry(question):
     assert not is_analytics_request(question)
 

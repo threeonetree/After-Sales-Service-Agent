@@ -23,6 +23,14 @@ def test_parameterized_average(tmp_path):
     assert ":end" in event["sql"]
 
 
+def test_range_and_alternative_conditions_are_boolean_operators(tmp_path):
+    result, _ = run("SELECT month, coverage_pct FROM usage_monthly "
+                    "WHERE month >= :start AND month <= :end "
+                    "AND (coverage_pct < :low OR coverage_pct > :high) ORDER BY month", tmp_path,
+                    params={"start": "2025-01", "end": "2025-02", "low": 86, "high": 90})
+    assert result.rows == [["2025-01", 85.0]]
+
+
 @pytest.mark.parametrize("sql", [
     "DROP TABLE usage_monthly", "DELETE FROM usage_monthly", "PRAGMA query_only=OFF",
     "ATTACH DATABASE 'other.db' AS other", "SELECT * FROM sqlite_master",

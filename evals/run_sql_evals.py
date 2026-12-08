@@ -50,7 +50,7 @@ def results_equal(expected, actual, ordered=True):
 def canonical_rows(outcome, turn):
     expected_plan = turn["reference_plan"]
     metric = expected_plan["metric"]
-    columns = ["value"] if expected_plan["operation"] == "average" else ["month", metric]
+    columns = turn.get("expected_columns") or (["value"] if expected_plan["operation"] == "average" else ["month", metric])
     actual_columns = list(outcome.columns)
     if columns == ["value"] and metric in actual_columns:
         actual_columns[actual_columns.index(metric)] = "value"
@@ -80,8 +80,20 @@ def evaluate_cases(cases, data, *, mode, output_dir, live_model=None):
                     row.update(status=outcome.status, response=outcome.response, columns=outcome.columns,
                                rows=outcome.rows, plan=outcome.plan, trace=outcome.trace)
                     row["passed"] = row["route_eligible"] and outcome.status == turn["expected_status"]
+                    if "expected_columns" in turn:
+                        row["columns_correct"] = all(c in outcome.columns for c in turn["expected_columns"])
+                        row["passed"] &= row["columns_correct"]
+                    if "expected_period" in turn:
+                        actual_period = [outcome.plan.get(key) for key in ("start_month", "end_month")] if outcome.plan else None
+                        row["period_correct"] = actual_period == turn["expected_period"]
+                        row["passed"] &= row["period_correct"]
                     if turn["expected_rows"] is not None:
                         row["passed"] &= results_equal(turn["expected_rows"], canonical_rows(outcome, turn), turn["ordered"])
+                    response_checks = {text: text in outcome.response for text in turn.get("response_must_contain", [])}
+                    response_checks.update({f"exclude:{text}": text not in outcome.response
+                                            for text in turn.get("response_must_not_contain", [])})
+                    row["response_checks"] = response_checks
+                    row["passed"] &= all(response_checks.values())
                 except Exception as error:
                     row.update(status="failed", error_type=type(error).__name__, trace_id=getattr(error, "trace_id", None))
                     if row["trace_id"]:

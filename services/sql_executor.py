@@ -53,6 +53,9 @@ def validate_sql(sql: str, params: dict) -> None:
     if any(c.name not in COLUMNS | aliases for c in tree.find_all(exp.Column)):
         raise SqlQueryError("Unknown monthly metric or column", repairable=True)
     for function in tree.find_all(exp.Func):
+        # SQLGlot also classifies boolean conjunctions as Func nodes.
+        if isinstance(function, (exp.And, exp.Or)):
+            continue
         name = function.name.upper() if isinstance(function, exp.Anonymous) else function.sql_name().upper()
         if name not in FUNCTIONS:
             raise SqlQueryError(f"Function {name} is outside the supported query scope")
