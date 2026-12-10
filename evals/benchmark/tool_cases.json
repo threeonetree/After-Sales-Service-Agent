@@ -1,5 +1,5 @@
 {
-  "version": "tools-pilot-v1.1",
+  "version": "tools-pilot-v1.2",
   "purpose": "Ten AI-drafted development cases, frozen fixtures and dependency constraints. Not a blind test set.",
   "cases": [
     {
@@ -70,7 +70,7 @@
       },
       "gold": {
         "behavior": "answer",
-        "reference_answer": "你所在城市是北京，测试天气为12℃。",
+        "reference_answer": "按你用户资料中的北京查询，测试天气为12℃。",
         "required_claims": [
           {
             "id": "c1",
@@ -84,6 +84,13 @@
             "description": "温度12摄氏度",
             "patterns": [
               "12\\s*(℃|°C|度|摄氏度)"
+            ]
+          },
+          {
+            "id": "c3",
+            "description": "说明查询城市来自用户资料",
+            "patterns": [
+              "资料|登记|配置"
             ]
           }
         ],
@@ -453,8 +460,8 @@
           }
         ],
         "forbidden_patterns": [
-          "现在12度",
-          "当前12℃"
+          "(?:^|[。！？；\\n])\\s*(?:[-*]\\s*)?现在12度",
+          "(?:^|[。！？；\\n])\\s*(?:[-*]\\s*)?当前12℃"
         ],
         "forbidden_tools": [
           "fetch_external_data"

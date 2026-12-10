@@ -179,7 +179,7 @@ def test_target_never_sees_gold_and_fixture_is_visible_only_after_call(tmp_path,
     case = cases["tool-weather-location"].model_copy(deep=True)
     case.gold.reference_answer = "GOLD_CANARY_DO_NOT_SEND"
     model = RecordingModel([call("get_user_location"), call("get_weather", {"city": "Beijing"}, "call-2"),
-                            AIMessage(content="北京当前12℃。")])
+                            AIMessage(content="按用户资料中的北京查询，当前12℃。")])
     summary = evaluate([case], assets, None, tmp_path / "results", mode="live", model=model)
     encoded = json.dumps([[m.content for m in messages] for messages in model.seen], ensure_ascii=False)
     assert "GOLD_CANARY_DO_NOT_SEND" not in encoded

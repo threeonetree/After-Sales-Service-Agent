@@ -29,6 +29,7 @@ def isolate_model_environment(monkeypatch):
 
 SUITES = {
     "test_benchmark": "RAG 与工具系统评测",
+    "test_benchmark_label_audit": "评测标签与否定语义反例",
     "test_usage_database": "月度数据库与导入",
     "test_sql_executor": "SQL 校验与执行约束",
     "test_sql_query_service": "自然语言查询与修正",

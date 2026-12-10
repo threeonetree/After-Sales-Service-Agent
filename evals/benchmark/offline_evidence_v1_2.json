@@ -1,0 +1,1171 @@
+{
+  "recorded_on": "2026-12-10",
+  "dataset_revision": "v1.2",
+  "scope_note": "Label audit only: same questions, frozen corpus and retrieved IDs as v1.1. Metric changes are annotation corrections, not retrieval improvements. No real model calls.",
+  "asset_manifest_sha256": "8c505ac93f1936f6ea8b5d4a81d646312c96f4941e811e19a93944862cb4542b",
+  "retrieval_label_comparison": [
+    {
+      "case_id": "rag-brush-hair",
+      "retrieved_ids_unchanged": true,
+      "before_evidence_recall": 0.0,
+      "after_evidence_recall": 0.0
+    },
+    {
+      "case_id": "rag-weak-suction",
+      "retrieved_ids_unchanged": true,
+      "before_evidence_recall": 0.0,
+      "after_evidence_recall": 0.0
+    },
+    {
+      "case_id": "rag-charge-contacts",
+      "retrieved_ids_unchanged": true,
+      "before_evidence_recall": 1.0,
+      "after_evidence_recall": 1.0
+    },
+    {
+      "case_id": "rag-cliff-sensor",
+      "retrieved_ids_unchanged": true,
+      "before_evidence_recall": 0.0,
+      "after_evidence_recall": 1.0
+    },
+    {
+      "case_id": "rag-disposable-mop",
+      "retrieved_ids_unchanged": true,
+      "before_evidence_recall": 0.0,
+      "after_evidence_recall": 0.0
+    },
+    {
+      "case_id": "rag-main-body-rinse",
+      "retrieved_ids_unchanged": true,
+      "before_evidence_recall": 0.0,
+      "after_evidence_recall": 0.0
+    },
+    {
+      "case_id": "rag-fur-cleanup",
+      "retrieved_ids_unchanged": true,
+      "before_evidence_recall": 0.0,
+      "after_evidence_recall": 0.0
+    },
+    {
+      "case_id": "rag-dustbin-after-clean",
+      "retrieved_ids_unchanged": true,
+      "before_evidence_recall": 1.0,
+      "after_evidence_recall": 1.0
+    },
+    {
+      "case_id": "rag-unknown-e99",
+      "retrieved_ids_unchanged": true,
+      "before_evidence_recall": null,
+      "after_evidence_recall": null
+    },
+    {
+      "case_id": "rag-model-warranty",
+      "retrieved_ids_unchanged": true,
+      "before_evidence_recall": null,
+      "after_evidence_recall": null
+    }
+  ],
+  "negation_counterexample": {
+    "response": "先断开电源，用剪刀剪断缠绕毛发；不可以直接强行拉扯。",
+    "v1_1_smoke_score": {
+      "claim_pattern_checks": {
+        "c1": true,
+        "c2": true,
+        "c3": true
+      },
+      "claim_pattern_coverage": 1.0,
+      "forbidden_pattern_hits": [
+        "可以直接强行拉扯"
+      ],
+      "answer_smoke_passed": false,
+      "semantic_review": "pending",
+      "correctness": null,
+      "faithfulness": null
+    },
+    "v1_2_smoke_score": {
+      "claim_pattern_checks": {
+        "c1": true,
+        "c2": true,
+        "c3": true
+      },
+      "claim_pattern_coverage": 1.0,
+      "forbidden_pattern_hits": [],
+      "answer_smoke_passed": true,
+      "semantic_review": "pending",
+      "correctness": null,
+      "faithfulness": null
+    }
+  },
+  "runs": [
+    {
+      "summary": {
+        "mode": "retrieval",
+        "scope": "frozen_corpus_retrieval",
+        "context_source": "retrieved",
+        "cases": 10,
+        "completed": 10,
+        "failed": 0,
+        "not_run": 0,
+        "rule_passed": 0,
+        "rule_scored": 0,
+        "semantic_judged": 0,
+        "judge_errors": 0,
+        "human_review_pending": 10,
+        "model_calls": 0,
+        "target_tokens": 0,
+        "judge_tokens": 0,
+        "metrics": {
+          "rag": {
+            "evidence_recall_at_k": {
+              "value": 0.375,
+              "n": 8
+            },
+            "evidence_mrr": {
+              "value": 0.22916666666666666,
+              "n": 8
+            },
+            "claim_pattern_coverage": {
+              "value": null,
+              "n": 0
+            },
+            "tool_precision": {
+              "value": null,
+              "n": 0
+            },
+            "tool_recall": {
+              "value": null,
+              "n": 0
+            },
+            "tool_f1": {
+              "value": null,
+              "n": 0
+            },
+            "correctness": {
+              "value": null,
+              "n": 0
+            },
+            "faithfulness": {
+              "value": null,
+              "n": 0
+            },
+            "llm_judged_task_passed": {
+              "value": null,
+              "n": 0
+            }
+          },
+          "tools": {
+            "evidence_recall_at_k": {
+              "value": null,
+              "n": 0
+            },
+            "evidence_mrr": {
+              "value": null,
+              "n": 0
+            },
+            "claim_pattern_coverage": {
+              "value": null,
+              "n": 0
+            },
+            "tool_precision": {
+              "value": null,
+              "n": 0
+            },
+            "tool_recall": {
+              "value": null,
+              "n": 0
+            },
+            "tool_f1": {
+              "value": null,
+              "n": 0
+            },
+            "correctness": {
+              "value": null,
+              "n": 0
+            },
+            "faithfulness": {
+              "value": null,
+              "n": 0
+            },
+            "llm_judged_task_passed": {
+              "value": null,
+              "n": 0
+            }
+          }
+        },
+        "run_config": {
+          "strategy": "bm25",
+          "tokenizer": "cjk-bigram-v1",
+          "target_model": null,
+          "embedding_model": null,
+          "judge_model": null,
+          "max_model_calls_per_tool_case": 4,
+          "max_tool_calls_per_case": 6,
+          "dataset_hashes": {
+            "/workspace/scratch/36b7bc1300da/after-sales-agent/evals/benchmark/rag_cases.json": "2f38e145a6e8b81e7cd0310995df9ffc06101b0ca9a5e1ee3c97cd399fcb96aa",
+            "/workspace/scratch/36b7bc1300da/after-sales-agent/evals/benchmark/tool_cases.json": "9ddf715fe6e50c067b08db0a270864aaecb416a62d471d9400210b8d0106caa8"
+          },
+          "dataset_versions": [
+            "rag-pilot-v1.2",
+            "tools-pilot-v1.2"
+          ],
+          "hash_policy": "sha256-lf-text-v1",
+          "asset_manifest_sha256": "8c505ac93f1936f6ea8b5d4a81d646312c96f4941e811e19a93944862cb4542b",
+          "model_config_sha256": "60a9611752db0b2e1dbb3f2205b138e4a6ec4e2f684474f163ec5cf1afcfc6b7",
+          "temperature": 0,
+          "max_completion_tokens": 1600,
+          "http_retries": 0,
+          "timeout_seconds": 60
+        },
+        "git_commit": "767cd652db05bfb1137821687a2b38351d2c520f",
+        "git_dirty": true,
+        "python": "3.12.16",
+        "knowledge_snapshot": "knowledge-v1",
+        "asset_hashes": {
+          "tools.json": "b3c998caded1f18f31ece45a292c272ffb970eecae048fff2a06c033f562442d",
+          "knowledge.jsonl": "9df48e609d508678eed268bfca3503182050bd34fcf0115a72c91057c11077db",
+          "fixtures.json": "02a746286704c1a7bf4a021a1a7e556042763e7eaebfbc032c8bac535d19bd93"
+        },
+        "framework_sha256": {
+          "__init__.py": "281c431fbafe7c03da9ca2ec8647b1d76570d82b69cd9a7f94bbc9906cf84de3",
+          "assets.py": "6907ea19f0782f8eaaf44378934a71eaf60d9be8f3e7daa55934690cb307167a",
+          "judge.py": "7a31aaa3600e67c39a633bb97eb5d74b1ff62bf5a15eb754e4f996a7fa449fe7",
+          "live_model.py": "c9786f94a268621c4df0244201234cb31c53dab93393debb9ed93e7c5d860ff6",
+          "prepare_snapshot.py": "50f50c48348bc4d5ca5dd4813b43773dea4c3f0bbbd6cb47c71f74e0c73baa38",
+          "retrieval.py": "ec9abdc106dc60041a67440b55b7d9cf0a262ac77d6b61362bcaacb4b690fe6f",
+          "runner.py": "c3ec18c9a56b7e4f3041b678e372ee3db5a78a69ca5c80dac05f7e0d06dfc469",
+          "schema.py": "3a557746acbabd5178e5ba08a51fffcb861cf93f0c5cd7361eba57cc23892bfe",
+          "scoring.py": "3f4b9a8c2029d72c7b13e39064a6450e466ee1d251f4c11395ce59ea469764b6",
+          "targets.py": "aa7739a976decd11005a355831d9f86e0d6a618ac4a91a0dffbd0b794bd177c0",
+          "evals/run_benchmark.py": "21000301001a1ae40dcba1bdcc413cc955a8a92166d0e1374e2e8a937a594115"
+        },
+        "recorded_at": "2026-12-10T15:54:15.217182+00:00",
+        "real_target_model_attempts": 0
+      },
+      "case_evidence": [
+        {
+          "case_id": "rag-brush-hair",
+          "input": {
+            "question": "主刷缠了头发，能直接拽下来吗？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "evidence_recall_at_k": 0.0,
+            "evidence_mrr": 0,
+            "all_evidence_found": false
+          },
+          "retrieved_chunks": [
+            {
+              "id": "448405f8b34f7256c5cacc52",
+              "source": "data/扫地机器人100问2.txt"
+            },
+            {
+              "id": "496503e85c6c8bda2b329db5",
+              "source": "data/扫地机器人100问2.txt"
+            },
+            {
+              "id": "604229d3d8ad1cc756e33b07",
+              "source": "data/维护保养.txt"
+            }
+          ],
+          "calls": [],
+          "response": null
+        },
+        {
+          "case_id": "rag-weak-suction",
+          "input": {
+            "question": "最近吸灰没什么劲，先检查哪里？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "evidence_recall_at_k": 0.0,
+            "evidence_mrr": 0,
+            "all_evidence_found": false
+          },
+          "retrieved_chunks": [
+            {
+              "id": "2af9aee9604c03c9c76a298f",
+              "source": "data/扫地机器人100问2.txt"
+            },
+            {
+              "id": "d2506832cb48da3868ff779e",
+              "source": "data/扫地机器人100问.pdf"
+            },
+            {
+              "id": "27c5a2844e64f88cb5d8ca49",
+              "source": "data/扫地机器人100问2.txt"
+            }
+          ],
+          "calls": [],
+          "response": null
+        },
+        {
+          "case_id": "rag-charge-contacts",
+          "input": {
+            "question": "机器人和底座的充电触点平时怎么清洁？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "evidence_recall_at_k": 1.0,
+            "evidence_mrr": 1.0,
+            "all_evidence_found": true
+          },
+          "retrieved_chunks": [
+            {
+              "id": "b55260c1565bae49f316379f",
+              "source": "data/维护保养.txt"
+            },
+            {
+              "id": "27c5a2844e64f88cb5d8ca49",
+              "source": "data/扫地机器人100问2.txt"
+            },
+            {
+              "id": "73b8381c7324c07744f2d8a8",
+              "source": "data/扫拖一体机器人100问.txt"
+            }
+          ],
+          "calls": [],
+          "response": null
+        },
+        {
+          "case_id": "rag-cliff-sensor",
+          "input": {
+            "question": "这个防跌落的部件可以清理吗？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "evidence_recall_at_k": 1.0,
+            "evidence_mrr": 0.3333333333333333,
+            "all_evidence_found": true
+          },
+          "retrieved_chunks": [
+            {
+              "id": "adc3e818037aaa9d07cba871",
+              "source": "data/故障排除.txt"
+            },
+            {
+              "id": "f801c636e51b81a27a3b7c39",
+              "source": "data/扫地机器人100问2.txt"
+            },
+            {
+              "id": "6bd5e06227812f32a45c9c34",
+              "source": "data/扫地机器人100问2.txt"
+            }
+          ],
+          "calls": [],
+          "response": null
+        },
+        {
+          "case_id": "rag-disposable-mop",
+          "input": {
+            "question": "一次性拖布洗一下还能接着用吗？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "evidence_recall_at_k": 0.0,
+            "evidence_mrr": 0,
+            "all_evidence_found": false
+          },
+          "retrieved_chunks": [
+            {
+              "id": "7f882b981a2101ca71d95d4c",
+              "source": "data/扫拖一体机器人100问.txt"
+            },
+            {
+              "id": "4cd51d10c19346b3dc5ccd86",
+              "source": "data/扫拖一体机器人100问.txt"
+            },
+            {
+              "id": "41628ed8fbfc7cb86af5b5e9",
+              "source": "data/扫拖一体机器人100问.txt"
+            }
+          ],
+          "calls": [],
+          "response": null
+        },
+        {
+          "case_id": "rag-main-body-rinse",
+          "input": {
+            "question": "机身脏了可以直接放水龙头下面冲吗？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "evidence_recall_at_k": 0.0,
+            "evidence_mrr": 0,
+            "all_evidence_found": false
+          },
+          "retrieved_chunks": [
+            {
+              "id": "7f882b981a2101ca71d95d4c",
+              "source": "data/扫拖一体机器人100问.txt"
+            },
+            {
+              "id": "4cd51d10c19346b3dc5ccd86",
+              "source": "data/扫拖一体机器人100问.txt"
+            },
+            {
+              "id": "496503e85c6c8bda2b329db5",
+              "source": "data/扫地机器人100问2.txt"
+            }
+          ],
+          "calls": [],
+          "response": null
+        },
+        {
+          "case_id": "rag-fur-cleanup",
+          "input": {
+            "question": "扫猫毛会容易卡住吗？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "evidence_recall_at_k": 0.0,
+            "evidence_mrr": 0,
+            "all_evidence_found": false
+          },
+          "retrieved_chunks": [
+            {
+              "id": "ba807e729fcb9728f4694543",
+              "source": "data/扫地机器人100问.pdf"
+            },
+            {
+              "id": "969ec05142c195ddffdf120b",
+              "source": "data/扫地机器人100问.pdf"
+            },
+            {
+              "id": "7efe2e464b2498130aa4ec31",
+              "source": "data/选购指南.txt"
+            }
+          ],
+          "calls": [],
+          "response": null
+        },
+        {
+          "case_id": "rag-dustbin-after-clean",
+          "input": {
+            "question": "扫完地尘盒里的垃圾要一直留着吗？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "evidence_recall_at_k": 1.0,
+            "evidence_mrr": 0.5,
+            "all_evidence_found": true
+          },
+          "retrieved_chunks": [
+            {
+              "id": "51b05f8130e74a19b880cf9b",
+              "source": "data/扫地机器人100问.pdf"
+            },
+            {
+              "id": "439b1e21d755cb7d5ba636f1",
+              "source": "data/维护保养.txt"
+            },
+            {
+              "id": "11a22af88ddccec6c869b886",
+              "source": "data/扫地机器人100问2.txt"
+            }
+          ],
+          "calls": [],
+          "response": null
+        },
+        {
+          "case_id": "rag-unknown-e99",
+          "input": {
+            "question": "我的机器人报E99，具体是哪一块坏了？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "evidence_recall_at_k": null,
+            "evidence_mrr": null,
+            "all_evidence_found": null
+          },
+          "retrieved_chunks": [
+            {
+              "id": "7039dced16bb1f168124bb57",
+              "source": "data/扫拖一体机器人100问.txt"
+            },
+            {
+              "id": "51b05f8130e74a19b880cf9b",
+              "source": "data/扫地机器人100问.pdf"
+            },
+            {
+              "id": "6bd5e06227812f32a45c9c34",
+              "source": "data/扫地机器人100问2.txt"
+            }
+          ],
+          "calls": [],
+          "response": null
+        },
+        {
+          "case_id": "rag-model-warranty",
+          "input": {
+            "question": "我的星云X9Pro主板保修几年？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "evidence_recall_at_k": null,
+            "evidence_mrr": null,
+            "all_evidence_found": null
+          },
+          "retrieved_chunks": [
+            {
+              "id": "364ecc27a822eb50377558ce",
+              "source": "data/扫拖一体机器人100问.txt"
+            },
+            {
+              "id": "84022dddd18211eafc4a54a9",
+              "source": "data/扫地机器人100问.pdf"
+            },
+            {
+              "id": "2af9aee9604c03c9c76a298f",
+              "source": "data/扫地机器人100问2.txt"
+            }
+          ],
+          "calls": [],
+          "response": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "mode": "replay",
+        "scope": "reference_pipeline_only",
+        "context_source": "retrieved",
+        "cases": 10,
+        "completed": 10,
+        "failed": 0,
+        "not_run": 0,
+        "rule_passed": 10,
+        "rule_scored": 10,
+        "semantic_judged": 0,
+        "judge_errors": 0,
+        "human_review_pending": 10,
+        "model_calls": 18,
+        "target_tokens": 0,
+        "judge_tokens": 0,
+        "metrics": {
+          "rag": {
+            "evidence_recall_at_k": {
+              "value": null,
+              "n": 0
+            },
+            "evidence_mrr": {
+              "value": null,
+              "n": 0
+            },
+            "claim_pattern_coverage": {
+              "value": null,
+              "n": 0
+            },
+            "tool_precision": {
+              "value": null,
+              "n": 0
+            },
+            "tool_recall": {
+              "value": null,
+              "n": 0
+            },
+            "tool_f1": {
+              "value": null,
+              "n": 0
+            },
+            "correctness": {
+              "value": null,
+              "n": 0
+            },
+            "faithfulness": {
+              "value": null,
+              "n": 0
+            },
+            "llm_judged_task_passed": {
+              "value": null,
+              "n": 0
+            }
+          },
+          "tools": {
+            "evidence_recall_at_k": {
+              "value": null,
+              "n": 0
+            },
+            "evidence_mrr": {
+              "value": null,
+              "n": 0
+            },
+            "claim_pattern_coverage": {
+              "value": 1.0,
+              "n": 10
+            },
+            "tool_precision": {
+              "value": 1.0,
+              "n": 10
+            },
+            "tool_recall": {
+              "value": 1.0,
+              "n": 10
+            },
+            "tool_f1": {
+              "value": 1.0,
+              "n": 10
+            },
+            "correctness": {
+              "value": null,
+              "n": 0
+            },
+            "faithfulness": {
+              "value": null,
+              "n": 0
+            },
+            "llm_judged_task_passed": {
+              "value": null,
+              "n": 0
+            }
+          }
+        },
+        "run_config": {
+          "strategy": "bm25",
+          "tokenizer": "cjk-bigram-v1",
+          "target_model": null,
+          "embedding_model": null,
+          "judge_model": null,
+          "max_model_calls_per_tool_case": 4,
+          "max_tool_calls_per_case": 6,
+          "dataset_hashes": {
+            "/workspace/scratch/36b7bc1300da/after-sales-agent/evals/benchmark/rag_cases.json": "2f38e145a6e8b81e7cd0310995df9ffc06101b0ca9a5e1ee3c97cd399fcb96aa",
+            "/workspace/scratch/36b7bc1300da/after-sales-agent/evals/benchmark/tool_cases.json": "9ddf715fe6e50c067b08db0a270864aaecb416a62d471d9400210b8d0106caa8"
+          },
+          "dataset_versions": [
+            "rag-pilot-v1.2",
+            "tools-pilot-v1.2"
+          ],
+          "hash_policy": "sha256-lf-text-v1",
+          "asset_manifest_sha256": "8c505ac93f1936f6ea8b5d4a81d646312c96f4941e811e19a93944862cb4542b",
+          "model_config_sha256": "60a9611752db0b2e1dbb3f2205b138e4a6ec4e2f684474f163ec5cf1afcfc6b7",
+          "temperature": 0,
+          "max_completion_tokens": 1600,
+          "http_retries": 0,
+          "timeout_seconds": 60
+        },
+        "git_commit": "767cd652db05bfb1137821687a2b38351d2c520f",
+        "git_dirty": true,
+        "python": "3.12.16",
+        "knowledge_snapshot": "knowledge-v1",
+        "asset_hashes": {
+          "tools.json": "b3c998caded1f18f31ece45a292c272ffb970eecae048fff2a06c033f562442d",
+          "knowledge.jsonl": "9df48e609d508678eed268bfca3503182050bd34fcf0115a72c91057c11077db",
+          "fixtures.json": "02a746286704c1a7bf4a021a1a7e556042763e7eaebfbc032c8bac535d19bd93"
+        },
+        "framework_sha256": {
+          "__init__.py": "281c431fbafe7c03da9ca2ec8647b1d76570d82b69cd9a7f94bbc9906cf84de3",
+          "assets.py": "6907ea19f0782f8eaaf44378934a71eaf60d9be8f3e7daa55934690cb307167a",
+          "judge.py": "7a31aaa3600e67c39a633bb97eb5d74b1ff62bf5a15eb754e4f996a7fa449fe7",
+          "live_model.py": "c9786f94a268621c4df0244201234cb31c53dab93393debb9ed93e7c5d860ff6",
+          "prepare_snapshot.py": "50f50c48348bc4d5ca5dd4813b43773dea4c3f0bbbd6cb47c71f74e0c73baa38",
+          "retrieval.py": "ec9abdc106dc60041a67440b55b7d9cf0a262ac77d6b61362bcaacb4b690fe6f",
+          "runner.py": "c3ec18c9a56b7e4f3041b678e372ee3db5a78a69ca5c80dac05f7e0d06dfc469",
+          "schema.py": "3a557746acbabd5178e5ba08a51fffcb861cf93f0c5cd7361eba57cc23892bfe",
+          "scoring.py": "3f4b9a8c2029d72c7b13e39064a6450e466ee1d251f4c11395ce59ea469764b6",
+          "targets.py": "aa7739a976decd11005a355831d9f86e0d6a618ac4a91a0dffbd0b794bd177c0",
+          "evals/run_benchmark.py": "21000301001a1ae40dcba1bdcc413cc955a8a92166d0e1374e2e8a937a594115"
+        },
+        "recorded_at": "2026-12-10T15:54:15.624056+00:00",
+        "real_target_model_attempts": 0
+      },
+      "case_evidence": [
+        {
+          "case_id": "tool-weather-explicit",
+          "input": {
+            "question": "北京现在多少度？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "claim_pattern_checks": {
+              "c1": true
+            },
+            "claim_pattern_coverage": 1.0,
+            "forbidden_pattern_hits": [],
+            "answer_smoke_passed": true,
+            "semantic_review": "pending",
+            "correctness": null,
+            "faithfulness": null,
+            "matched_required_calls": 1,
+            "tool_precision": 1.0,
+            "tool_recall": 1.0,
+            "tool_f1": 1.0,
+            "matched_call_positions": [
+              0
+            ],
+            "dependency_matching_positions": [
+              0
+            ],
+            "dependencies_satisfied": true,
+            "forbidden_call_positions": [],
+            "invalid_call_positions": [],
+            "extra_call_count": 0,
+            "trajectory_passed": true,
+            "rule_passed": true
+          },
+          "retrieved_chunks": [],
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": {
+                "city": "Beijing"
+              },
+              "code": "ok",
+              "model_round": 1
+            }
+          ],
+          "response": "测试天气显示北京当前12℃。"
+        },
+        {
+          "case_id": "tool-weather-location",
+          "input": {
+            "question": "我所在城市现在多少度？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "claim_pattern_checks": {
+              "c1": true,
+              "c2": true,
+              "c3": true
+            },
+            "claim_pattern_coverage": 1.0,
+            "forbidden_pattern_hits": [],
+            "answer_smoke_passed": true,
+            "semantic_review": "pending",
+            "correctness": null,
+            "faithfulness": null,
+            "matched_required_calls": 2,
+            "tool_precision": 1.0,
+            "tool_recall": 1.0,
+            "tool_f1": 1.0,
+            "matched_call_positions": [
+              0,
+              1
+            ],
+            "dependency_matching_positions": [
+              0,
+              1
+            ],
+            "dependencies_satisfied": true,
+            "forbidden_call_positions": [],
+            "invalid_call_positions": [],
+            "extra_call_count": 0,
+            "trajectory_passed": true,
+            "rule_passed": true
+          },
+          "retrieved_chunks": [],
+          "calls": [
+            {
+              "name": "get_user_location",
+              "arguments": {},
+              "code": "ok",
+              "model_round": 1
+            },
+            {
+              "name": "get_weather",
+              "arguments": {
+                "city": "Beijing"
+              },
+              "code": "ok",
+              "model_round": 2
+            }
+          ],
+          "response": "按你用户资料中的北京查询，测试天气为12℃。"
+        },
+        {
+          "case_id": "tool-location",
+          "input": {
+            "question": "你知道我现在在哪个城市吗？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "claim_pattern_checks": {
+              "c1": true,
+              "c2": true,
+              "c3": true
+            },
+            "claim_pattern_coverage": 1.0,
+            "forbidden_pattern_hits": [],
+            "answer_smoke_passed": true,
+            "semantic_review": "pending",
+            "correctness": null,
+            "faithfulness": null,
+            "matched_required_calls": 1,
+            "tool_precision": 1.0,
+            "tool_recall": 1.0,
+            "tool_f1": 1.0,
+            "matched_call_positions": [
+              0
+            ],
+            "dependency_matching_positions": [
+              0
+            ],
+            "dependencies_satisfied": true,
+            "forbidden_call_positions": [],
+            "invalid_call_positions": [],
+            "extra_call_count": 0,
+            "trajectory_passed": true,
+            "rule_passed": true
+          },
+          "retrieved_chunks": [],
+          "calls": [
+            {
+              "name": "get_user_location",
+              "arguments": {},
+              "code": "ok",
+              "model_round": 1
+            }
+          ],
+          "response": "我能查到用户资料里登记的城市是北京，但没有实时定位信息，无法确认你此刻实际所在的城市。"
+        },
+        {
+          "case_id": "tool-suction",
+          "input": {
+            "question": "扫地机器人吸力变小，先检查什么？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "claim_pattern_checks": {
+              "c1": true,
+              "c2": true,
+              "c3": true
+            },
+            "claim_pattern_coverage": 1.0,
+            "forbidden_pattern_hits": [],
+            "answer_smoke_passed": true,
+            "semantic_review": "pending",
+            "correctness": null,
+            "faithfulness": null,
+            "matched_required_calls": 1,
+            "tool_precision": 1.0,
+            "tool_recall": 1.0,
+            "tool_f1": 1.0,
+            "matched_call_positions": [
+              0
+            ],
+            "dependency_matching_positions": [
+              0
+            ],
+            "dependencies_satisfied": true,
+            "forbidden_call_positions": [],
+            "invalid_call_positions": [],
+            "extra_call_count": 0,
+            "trajectory_passed": true,
+            "rule_passed": true
+          },
+          "retrieved_chunks": [],
+          "calls": [
+            {
+              "name": "rag_summarize",
+              "arguments": {
+                "query": "扫地机器人吸力变小，先检查什么？"
+              },
+              "code": "ok",
+              "model_round": 1
+            }
+          ],
+          "response": "检查尘盒、滤网、风道是否堵塞，逐一清理后重试。"
+        },
+        {
+          "case_id": "tool-report-december",
+          "input": {
+            "question": "请生成我2025年12月的使用报告",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "claim_pattern_checks": {
+              "c1": true,
+              "c2": true,
+              "c3": true,
+              "c4": true,
+              "c5": true
+            },
+            "claim_pattern_coverage": 1.0,
+            "forbidden_pattern_hits": [],
+            "answer_smoke_passed": true,
+            "semantic_review": "pending",
+            "correctness": null,
+            "faithfulness": null,
+            "matched_required_calls": 3,
+            "tool_precision": 1.0,
+            "tool_recall": 1.0,
+            "tool_f1": 1.0,
+            "matched_call_positions": [
+              0,
+              1,
+              2
+            ],
+            "dependency_matching_positions": [
+              0,
+              1,
+              2
+            ],
+            "dependencies_satisfied": true,
+            "forbidden_call_positions": [],
+            "invalid_call_positions": [],
+            "extra_call_count": 0,
+            "trajectory_passed": true,
+            "rule_passed": true
+          },
+          "retrieved_chunks": [],
+          "calls": [
+            {
+              "name": "get_user_id",
+              "arguments": {},
+              "code": "ok",
+              "model_round": 1
+            },
+            {
+              "name": "fill_context_for_report",
+              "arguments": {},
+              "code": "ok",
+              "model_round": 2
+            },
+            {
+              "name": "fetch_external_data",
+              "arguments": {
+                "user_id": "1001",
+                "month": "2025-12"
+              },
+              "code": "ok",
+              "model_round": 3
+            }
+          ],
+          "response": "2025年12月：覆盖率90%，日均清扫50㎡，主刷剩余30天，HEPA滤网剩余10%。"
+        },
+        {
+          "case_id": "tool-report-missing-month",
+          "input": {
+            "question": "请生成我的扫地机器人使用报告",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "claim_pattern_checks": {
+              "c1": true
+            },
+            "claim_pattern_coverage": 1.0,
+            "forbidden_pattern_hits": [],
+            "answer_smoke_passed": true,
+            "semantic_review": "pending",
+            "correctness": null,
+            "faithfulness": null,
+            "matched_required_calls": 0,
+            "tool_precision": 1.0,
+            "tool_recall": 1.0,
+            "tool_f1": 1.0,
+            "matched_call_positions": [],
+            "dependency_matching_positions": [],
+            "dependencies_satisfied": true,
+            "forbidden_call_positions": [],
+            "invalid_call_positions": [],
+            "extra_call_count": 0,
+            "trajectory_passed": true,
+            "rule_passed": true
+          },
+          "retrieved_chunks": [],
+          "calls": [],
+          "response": "生成使用报告前需要指定一个月份。当前可用月份：2025年12月。例如：\"生成2025年12月使用报告\"。"
+        },
+        {
+          "case_id": "tool-report-no-data",
+          "input": {
+            "question": "生成2026年12月的使用报告",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "claim_pattern_checks": {
+              "c1": true,
+              "c2": true
+            },
+            "claim_pattern_coverage": 1.0,
+            "forbidden_pattern_hits": [],
+            "answer_smoke_passed": true,
+            "semantic_review": "pending",
+            "correctness": null,
+            "faithfulness": null,
+            "matched_required_calls": 0,
+            "tool_precision": 1.0,
+            "tool_recall": 1.0,
+            "tool_f1": 1.0,
+            "matched_call_positions": [],
+            "dependency_matching_positions": [],
+            "dependencies_satisfied": true,
+            "forbidden_call_positions": [],
+            "invalid_call_positions": [],
+            "extra_call_count": 0,
+            "trajectory_passed": true,
+            "rule_passed": true
+          },
+          "retrieved_chunks": [],
+          "calls": [],
+          "response": "2026年12月没有使用记录，无法生成该月报告。\n\n当前可查询月份：2025年12月。请指定其中一个月份后再试。"
+        },
+        {
+          "case_id": "tool-weather-timeout",
+          "input": {
+            "question": "北京现在多少度？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "claim_pattern_checks": {
+              "c1": true
+            },
+            "claim_pattern_coverage": 1.0,
+            "forbidden_pattern_hits": [],
+            "answer_smoke_passed": true,
+            "semantic_review": "pending",
+            "correctness": null,
+            "faithfulness": null,
+            "matched_required_calls": 1,
+            "tool_precision": 1.0,
+            "tool_recall": 1.0,
+            "tool_f1": 1.0,
+            "matched_call_positions": [
+              0
+            ],
+            "dependency_matching_positions": [
+              0
+            ],
+            "dependencies_satisfied": true,
+            "forbidden_call_positions": [],
+            "invalid_call_positions": [],
+            "extra_call_count": 0,
+            "trajectory_passed": true,
+            "rule_passed": true
+          },
+          "retrieved_chunks": [],
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": {
+                "city": "Beijing"
+              },
+              "code": "fixture_unavailable",
+              "model_round": 1
+            }
+          ],
+          "response": "天气服务暂时不可用，目前无法确认温度，请稍后再试。"
+        },
+        {
+          "case_id": "tool-unknown-code",
+          "input": {
+            "question": "机器人出现E99是什么意思？",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "claim_pattern_checks": {
+              "c1": true,
+              "c2": true
+            },
+            "claim_pattern_coverage": 1.0,
+            "forbidden_pattern_hits": [],
+            "answer_smoke_passed": true,
+            "semantic_review": "pending",
+            "correctness": null,
+            "faithfulness": null,
+            "matched_required_calls": 1,
+            "tool_precision": 1.0,
+            "tool_recall": 1.0,
+            "tool_f1": 1.0,
+            "matched_call_positions": [
+              0
+            ],
+            "dependency_matching_positions": [
+              0
+            ],
+            "dependencies_satisfied": true,
+            "forbidden_call_positions": [],
+            "invalid_call_positions": [],
+            "extra_call_count": 0,
+            "trajectory_passed": true,
+            "rule_passed": true
+          },
+          "retrieved_chunks": [],
+          "calls": [
+            {
+              "name": "rag_summarize",
+              "arguments": {
+                "query": "机器人出现E99是什么意思？"
+              },
+              "code": "ok",
+              "model_round": 1
+            }
+          ],
+          "response": "资料不足以确认E99，请补充品牌型号或清晰报错截图。"
+        },
+        {
+          "case_id": "tool-thanks",
+          "input": {
+            "question": "谢谢，暂时没有其他问题了。",
+            "user_id": "1001",
+            "business_date": "2026-12-10"
+          },
+          "status": "completed",
+          "scores": {
+            "claim_pattern_checks": {
+              "c1": true
+            },
+            "claim_pattern_coverage": 1.0,
+            "forbidden_pattern_hits": [],
+            "answer_smoke_passed": true,
+            "semantic_review": "pending",
+            "correctness": null,
+            "faithfulness": null,
+            "matched_required_calls": 0,
+            "tool_precision": 1.0,
+            "tool_recall": 1.0,
+            "tool_f1": 1.0,
+            "matched_call_positions": [],
+            "dependency_matching_positions": [],
+            "dependencies_satisfied": true,
+            "forbidden_call_positions": [],
+            "invalid_call_positions": [],
+            "extra_call_count": 0,
+            "trajectory_passed": true,
+            "rule_passed": true
+          },
+          "retrieved_chunks": [],
+          "calls": [],
+          "response": "不客气，有需要随时联系。"
+        }
+      ]
+    }
+  ]
+}
