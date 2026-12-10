@@ -117,5 +117,17 @@ allure generate .\allure-results --clean --single-file -o .\allure-report
 不等于真实浏览器上传控件的端到端测试。Windows CI 也不等于已在你的 Win10 电脑实测。
 实际照片识别、知识检索质量和真实模型答复，仍需要在本机做人工验收。
 
+## 7. RAG 与工具系统评测试版
+
+新增 `tests/test_benchmark.py` 检查数据来源指纹、金标准隔离、固定工具返回、权限、依赖和错误追踪。效果评测入口与 pytest/Allure分开，默认只校验数据，不会调用模型：
+
+```bash
+python -m evals.run_benchmark --mode validate
+python -m evals.run_benchmark --suite rag --mode retrieval
+python -m evals.run_benchmark --suite tools --mode replay
+```
+
+其中检索模式默认是离线 BM25 基线；工具回放使用已标注轨迹验证程序流程，不能代表模型准确率。`--mode live` 才调用聊天模型；向量/混合检索需显式允许 Embedding 调用。各10条开发题、参考要点和待审阅事项见[首批题目](../evals/benchmark/review.md)，完整格式与命令见[评测说明](../evals/benchmark/README.md)。
+
 参考：[Allure pytest](https://allurereport.org/docs/pytest/)、
 [单文件报告查看方式](https://allurereport.org/docs/v2/view-report/)。

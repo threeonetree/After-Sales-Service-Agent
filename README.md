@@ -171,6 +171,7 @@ python -m scripts.run_tests
 - [开发文档](docs/开发.md)：实现原理、模型自检、配置细节与人工验收。
 - [测试与 Allure 指南](docs/testing.md)：报告安装、查看失败用例与错误定位。
 - [工具契约评估](evals/README.md)：Agent 工具调用的检查方法。
+- [RAG与工具系统评测试版](evals/benchmark/README.md)：固定知识、工具返回、金标准隔离与分层评分；[建设计划](docs/evaluation-plan.md)。
 - [月度查询评测](evals/sql/README.md)：固定用例、参考流程验收与真实模型评测。
 - [Text-to-SQL 计划](docs/text-to-sql-plan.md)及[阶段验收记录](docs/text-to-sql-validation.md)。
 
