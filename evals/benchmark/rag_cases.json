@@ -1,5 +1,5 @@
 {
-  "version": "rag-pilot-v1",
+  "version": "rag-pilot-v1.1",
   "purpose": "Ten AI-drafted development cases with source evidence; human review pending, not a blind test set.",
   "cases": [
     {
@@ -162,12 +162,12 @@
       "split": "dev",
       "scenario_group": "rag-cliff-sensor",
       "category": "paraphrase",
-      "origin": "ai_draft",
+      "origin": "user_authored",
       "review_status": "pending",
       "input": {
         "user_id": "1001",
         "business_date": "2026-12-10",
-        "question": "防跌落传感器表面有灰该怎么处理？"
+        "question": "这个防跌落的部件可以清理吗？"
       },
       "environment": {
         "knowledge_snapshot": "knowledge-v1",
@@ -175,7 +175,7 @@
       },
       "gold": {
         "behavior": "answer",
-        "reference_answer": "用干布轻擦传感器表面，清除灰尘和水渍遮挡。",
+        "reference_answer": "可以清理。如果你指的是底部防跌落传感器，用干布轻擦表面，清除灰尘和水渍遮挡。",
         "required_claims": [
           {
             "id": "c1",
@@ -297,13 +297,13 @@
       "suite": "rag",
       "split": "dev",
       "scenario_group": "rag-fur-cleanup",
-      "category": "scenario",
-      "origin": "ai_draft",
+      "category": "risk-and-uncertainty",
+      "origin": "user_authored",
       "review_status": "pending",
       "input": {
         "user_id": "1001",
         "business_date": "2026-12-10",
-        "question": "家里有猫，机器清扫结束后哪些地方要及时清理？"
+        "question": "扫猫毛会容易卡住吗？"
       },
       "environment": {
         "knowledge_snapshot": "knowledge-v1",
@@ -311,24 +311,39 @@
       },
       "gold": {
         "behavior": "answer",
-        "reference_answer": "及时清理主刷和尘盒，避免宠物毛发结块。",
+        "reference_answer": "猫毛可能缠绕主刷，积累后有卡顿风险；现有资料不能判断你的机型有多容易卡住。清扫后及时清理主刷和尘盒，避免毛发结块。",
         "required_claims": [
           {
             "id": "c1",
-            "description": "清理主刷",
+            "description": "说明毛发缠绕或卡顿的可能风险",
             "patterns": [
-              "主刷"
+              "(?:可能|风险|有时|容易).{0,15}(?:缠绕|卡住|卡顿)|(?:缠绕|卡住|卡顿).{0,15}(?:可能|风险)"
             ]
           },
           {
             "id": "c2",
-            "description": "清理尘盒",
+            "description": "不把通用风险说成指定机型必然或高频卡住",
             "patterns": [
-              "尘盒"
+              "无法.{0,12}(?:判断|确定)|不能.{0,12}(?:判断|确定|给出)|不一定|不代表|不能一概|取决于|没有.{0,12}(?:概率|频率|足够)"
+            ]
+          },
+          {
+            "id": "c3",
+            "description": "建议清理主刷上的毛发",
+            "patterns": [
+              "清理.*主刷|主刷.*清理"
             ]
           }
         ],
         "evidence": [
+          {
+            "source": "data/扫地机器人100问2.txt",
+            "quote": "主刷缠绕毛发怎么清理"
+          },
+          {
+            "source": "data/故障排除.txt",
+            "quote": "主刷旋转速度变慢，清扫无力；检测：主刷是否缠绕杂物"
+          },
           {
             "source": "data/维护保养.txt",
             "quote": "在有宠物的环境使用后，立即清理主刷、尘盒"

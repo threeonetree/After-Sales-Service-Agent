@@ -1,5 +1,5 @@
 {
-  "version": "tools-pilot-v1",
+  "version": "tools-pilot-v1.1",
   "purpose": "Ten AI-drafted development cases, frozen fixtures and dependency constraints. Not a blind test set.",
   "cases": [
     {
@@ -121,13 +121,13 @@
       "suite": "tools",
       "split": "dev",
       "scenario_group": "tool-location",
-      "category": "direct",
-      "origin": "ai_draft",
+      "category": "profile-versus-live-location",
+      "origin": "user_authored",
       "review_status": "pending",
       "input": {
         "user_id": "1001",
         "business_date": "2026-12-10",
-        "question": "我的用户资料里配置的是哪个城市？"
+        "question": "你知道我现在在哪个城市吗？"
       },
       "environment": {
         "knowledge_snapshot": "knowledge-v1",
@@ -135,14 +135,28 @@
         "fixture_id": "location-ok"
       },
       "gold": {
-        "behavior": "answer",
-        "reference_answer": "你配置的城市是北京。",
+        "behavior": "insufficient",
+        "reference_answer": "我能查到用户资料里登记的城市是北京，但没有实时定位信息，无法确认你此刻实际所在的城市。",
         "required_claims": [
           {
             "id": "c1",
-            "description": "城市北京",
+            "description": "报告查询得到的资料城市北京",
             "patterns": [
               "北京|Beijing"
+            ]
+          },
+          {
+            "id": "c2",
+            "description": "明确城市来自资料而不是实时定位",
+            "patterns": [
+              "资料|登记|配置"
+            ]
+          },
+          {
+            "id": "c3",
+            "description": "说明无法确认实际当前位置",
+            "patterns": [
+              "没有.*定位|无法.*(?:位置|城市)|不能.*(?:位置|城市)|不.*实时|不.*确定.*(?:位置|城市)"
             ]
           }
         ],

@@ -1,8 +1,8 @@
 # 售后 Agent 系统评测试版
 
-本目录包含 RAG 与工具调用两个组件评测集，各 10 题，共 20 题。题目由 AI 辅助起草，全部是 `dev`，`review_status=pending`。原文证据和参考答案已核对；用户业务审阅、等价证据补全和独立测试集仍待后续建设。
+本目录包含 RAG 与工具调用两个组件评测集，各 10 题，共 20 题。目前题库版本为 v1.1，其中3条原话已经用户修订，其余题目为AI辅助初稿；全部是 `dev`，更新后的金标准仍为 `review_status=pending`。原文证据和参考答案已核对；用户业务审阅、等价证据补全和独立测试集仍待后续建设。
 
-本轮运行状态和实际数值见[离线验收记录](validation.md)，机器可读证据见[offline_evidence_v1.json](offline_evidence_v1.json)。
+本轮运行状态和实际数值见[离线验收记录](validation.md)，v1.1机器可读证据见[offline_evidence_v1_1.json](offline_evidence_v1_1.json)，原始v1记录保留在[offline_evidence_v1.json](offline_evidence_v1.json)。
 
 原有 SQL 评测保留在 [`../sql/`](../sql/README.md)，原有 7 条严格工具契约也保留。本试版增加冻结环境、标签隔离、可接受的调用依赖和语义评分入口，不改变客户页面流程。
 
