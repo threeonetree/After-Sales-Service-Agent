@@ -150,6 +150,7 @@ def run_tool_target(case_input, environment, registry, fixture, model, *, max_mo
                 if len(tools.calls) >= max_tool_calls:
                     raise BudgetExceeded("Tool-call budget exhausted")
                 payload = tools.call(call["name"], call["args"])
+                tools.calls[-1]["model_round"] = len(events)
                 messages.append(ToolMessage(content=payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False),
                                             name=call["name"], tool_call_id=call["id"]))
         raise BudgetExceeded("Model-call budget exhausted")

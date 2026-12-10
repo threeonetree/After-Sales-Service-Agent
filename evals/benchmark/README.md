@@ -78,6 +78,8 @@ python -m evals.run_benchmark --suite rag --mode retrieval --strategy hybrid --a
 
 工具 Precision/Recall/F1 用名称、关键参数和参数模式进行一对一匹配，城市名允许预定义的北京/Beijing、上海/Shanghai等价形式。一条调用不能重复满足两个要求。先匹配调用内容，再单独检查 `must_precede`，独立调用换序可通过。
 
+轨迹同时保存 `model_round`。有依赖的后一步必须在看到前一步返回后的新一轮模型响应中生成；同一模型响应中并排提出位置和天气查询，不能因运行器碰巧顺序执行就算满足信息依赖。
+
 正确参数调用失败的外部工具（固定返回 `fixture_unavailable`）仍计作正确选择工具，后续回答须说明不可用。未知工具、参数错误、跨用户/月份查询会被工具网关拒绝并保留尝试证据。最后检查必要调用、依赖、禁用工具和预算；额外调用降低工具 Precision，并单独记录数量。
 
 ## 产物与版本

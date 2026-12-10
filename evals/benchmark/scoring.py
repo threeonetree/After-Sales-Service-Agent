@@ -51,8 +51,12 @@ def score_tools(gold, calls):
             count = sum(v is not None for v in selected)
             if count > best_count:
                 best, best_count = selected[:], count
-            if any(by_id[a] is not None and by_id[b] is not None and by_id[a] >= by_id[b] for a, b in gold.must_precede):
-                return
+            for a, b in gold.must_precede:
+                left, right = by_id[a], by_id[b]
+                if left is not None and right is not None:
+                    left_round, right_round = calls[left].get("model_round"), calls[right].get("model_round")
+                    if left >= right or (left_round is not None and right_round is not None and left_round >= right_round):
+                        return
             if count > ordered_count:
                 best_ordered, ordered_count = selected[:], count
             return

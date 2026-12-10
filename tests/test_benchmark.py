@@ -154,6 +154,19 @@ def test_dependency_order_is_enforced_but_independent_order_is_allowed(cases):
     assert score_tools(independent, calls)["trajectory_passed"]
 
 
+def test_dependent_calls_in_same_model_response_are_not_causally_ordered(assets, cases):
+    case = cases["tool-weather-location"]
+    message = AIMessage(content="", tool_calls=[
+        {"name": "get_user_location", "args": {}, "id": "location", "type": "tool_call"},
+        {"name": "get_weather", "args": {"city": "Beijing"}, "id": "weather", "type": "tool_call"}])
+    model = RecordingModel([message, AIMessage(content="北京当前12℃。")])
+    outcome = run_tool_target(case.input, case.environment, assets["registry"], assets["fixtures"][case.environment.fixture_id], model)
+    assert [c["model_round"] for c in outcome["calls"]] == [1, 1]
+    scores = score_tools(case.gold, outcome["calls"])
+    assert scores["tool_f1"] == 1 and not scores["dependencies_satisfied"]
+    assert not scores["trajectory_passed"]
+
+
 def test_repeated_one_call_cannot_satisfy_two_required_calls(cases):
     gold = cases["tool-location"].gold.model_copy(deep=True)
     duplicate = gold.required_calls[0].model_copy(update={"id": "second"})

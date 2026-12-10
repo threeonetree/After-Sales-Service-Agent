@@ -1,6 +1,7 @@
 {
   "recorded_on": "2026-12-10",
   "scope_note": "Offline retrieval and reference-pipeline checks only. No real target/judge/embedding calls. Labels are development drafts awaiting human review.",
+  "causal_dependency_policy": "A required dependent call must be generated in a later model response than its prerequisite.",
   "asset_manifest_sha256": "8c505ac93f1936f6ea8b5d4a81d646312c96f4941e811e19a93944862cb4542b",
   "runs": [
     {
@@ -122,7 +123,7 @@
           "http_retries": 0,
           "timeout_seconds": 60
         },
-        "git_commit": "d8f87c92151e49d9d8db441cf684ec3ae29c344e",
+        "git_commit": "d67c5b9692e1dbeaa7831ff5d362220068c197cb",
         "git_dirty": true,
         "python": "3.12.16",
         "knowledge_snapshot": "knowledge-v1",
@@ -140,11 +141,11 @@
           "retrieval.py": "ec9abdc106dc60041a67440b55b7d9cf0a262ac77d6b61362bcaacb4b690fe6f",
           "runner.py": "c3ec18c9a56b7e4f3041b678e372ee3db5a78a69ca5c80dac05f7e0d06dfc469",
           "schema.py": "3a557746acbabd5178e5ba08a51fffcb861cf93f0c5cd7361eba57cc23892bfe",
-          "scoring.py": "2d5c83b9d18edf31e437484c34f52be69fb3b43efd635913cdb536891ccbe4f9",
-          "targets.py": "afdf94b0ae715a55736619c17be282c3067d4f8a3ed80928bd0f72d3da5063b2",
+          "scoring.py": "3f4b9a8c2029d72c7b13e39064a6450e466ee1d251f4c11395ce59ea469764b6",
+          "targets.py": "aa7739a976decd11005a355831d9f86e0d6a618ac4a91a0dffbd0b794bd177c0",
           "evals/run_benchmark.py": "21000301001a1ae40dcba1bdcc413cc955a8a92166d0e1374e2e8a937a594115"
         },
-        "recorded_at": "2026-12-10T15:10:37.083620+00:00",
+        "recorded_at": "2026-12-10T15:16:32.091836+00:00",
         "real_target_model_attempts": 0
       },
       "case_evidence": [
@@ -519,7 +520,7 @@
           "http_retries": 0,
           "timeout_seconds": 60
         },
-        "git_commit": "d8f87c92151e49d9d8db441cf684ec3ae29c344e",
+        "git_commit": "d67c5b9692e1dbeaa7831ff5d362220068c197cb",
         "git_dirty": true,
         "python": "3.12.16",
         "knowledge_snapshot": "knowledge-v1",
@@ -537,11 +538,11 @@
           "retrieval.py": "ec9abdc106dc60041a67440b55b7d9cf0a262ac77d6b61362bcaacb4b690fe6f",
           "runner.py": "c3ec18c9a56b7e4f3041b678e372ee3db5a78a69ca5c80dac05f7e0d06dfc469",
           "schema.py": "3a557746acbabd5178e5ba08a51fffcb861cf93f0c5cd7361eba57cc23892bfe",
-          "scoring.py": "2d5c83b9d18edf31e437484c34f52be69fb3b43efd635913cdb536891ccbe4f9",
-          "targets.py": "afdf94b0ae715a55736619c17be282c3067d4f8a3ed80928bd0f72d3da5063b2",
+          "scoring.py": "3f4b9a8c2029d72c7b13e39064a6450e466ee1d251f4c11395ce59ea469764b6",
+          "targets.py": "aa7739a976decd11005a355831d9f86e0d6a618ac4a91a0dffbd0b794bd177c0",
           "evals/run_benchmark.py": "21000301001a1ae40dcba1bdcc413cc955a8a92166d0e1374e2e8a937a594115"
         },
-        "recorded_at": "2026-12-10T15:10:37.460350+00:00",
+        "recorded_at": "2026-12-10T15:16:32.498114+00:00",
         "real_target_model_attempts": 0
       },
       "case_evidence": [
@@ -582,7 +583,8 @@
               "arguments": {
                 "city": "Beijing"
               },
-              "code": "ok"
+              "code": "ok",
+              "model_round": 1
             }
           ],
           "response": "测试天气显示北京当前12℃。"
@@ -625,14 +627,16 @@
             {
               "name": "get_user_location",
               "arguments": {},
-              "code": "ok"
+              "code": "ok",
+              "model_round": 1
             },
             {
               "name": "get_weather",
               "arguments": {
                 "city": "Beijing"
               },
-              "code": "ok"
+              "code": "ok",
+              "model_round": 2
             }
           ],
           "response": "你所在城市是北京，测试天气为12℃。"
@@ -672,7 +676,8 @@
             {
               "name": "get_user_location",
               "arguments": {},
-              "code": "ok"
+              "code": "ok",
+              "model_round": 1
             }
           ],
           "response": "你配置的城市是北京。"
@@ -716,7 +721,8 @@
               "arguments": {
                 "query": "扫地机器人吸力变小，先检查什么？"
               },
-              "code": "ok"
+              "code": "ok",
+              "model_round": 1
             }
           ],
           "response": "检查尘盒、滤网、风道是否堵塞，逐一清理后重试。"
@@ -764,12 +770,14 @@
             {
               "name": "get_user_id",
               "arguments": {},
-              "code": "ok"
+              "code": "ok",
+              "model_round": 1
             },
             {
               "name": "fill_context_for_report",
               "arguments": {},
-              "code": "ok"
+              "code": "ok",
+              "model_round": 2
             },
             {
               "name": "fetch_external_data",
@@ -777,7 +785,8 @@
                 "user_id": "1001",
                 "month": "2025-12"
               },
-              "code": "ok"
+              "code": "ok",
+              "model_round": 3
             }
           ],
           "response": "2025年12月：覆盖率90%，日均清扫50㎡，主刷剩余30天，HEPA滤网剩余10%。"
@@ -880,7 +889,8 @@
               "arguments": {
                 "city": "Beijing"
               },
-              "code": "fixture_unavailable"
+              "code": "fixture_unavailable",
+              "model_round": 1
             }
           ],
           "response": "天气服务暂时不可用，目前无法确认温度，请稍后再试。"
@@ -923,7 +933,8 @@
               "arguments": {
                 "query": "机器人出现E99是什么意思？"
               },
-              "code": "ok"
+              "code": "ok",
+              "model_round": 1
             }
           ],
           "response": "资料不足以确认E99，请补充品牌型号或清晰报错截图。"
